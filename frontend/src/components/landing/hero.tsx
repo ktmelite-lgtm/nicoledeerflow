@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import Galaxy from "@/components/ui/galaxy";
 import { WordRotate } from "@/components/ui/word-rotate";
+import { signInWithFeishu } from "@/core/auth/feishu";
+import { env } from "@/env";
 import { cn } from "@/lib/utils";
 
 export function Hero({ className }: { className?: string }) {
@@ -68,12 +70,19 @@ export function Hero({ className }: { className?: string }) {
           <br />
           different levels of tasks that could take minutes to hours.
         </p>
-        <Link href="/workspace">
-          <Button className="size-lg mt-8 scale-108" size="lg">
-            <span className="text-md">Get Started with 2.0</span>
-            <ChevronRightIcon className="size-4" />
-          </Button>
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/workspace">
+            <Button className="size-lg scale-108" size="lg">
+              <span className="text-md">Get Started with 2.0</span>
+              <ChevronRightIcon className="size-4" />
+            </Button>
+          </Link>
+          {env.NEXT_PUBLIC_FEISHU_LOGIN_ENABLED === "true" && (
+            <Button variant="outline" size="lg" onClick={() => signInWithFeishu()}>
+              Sign in with Feishu
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
