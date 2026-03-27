@@ -8,7 +8,13 @@ import {
   SquareArrowOutUpRightIcon,
   XIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ImgHTMLAttributes,
+} from "react";
 import { toast } from "sonner";
 import { Streamdown } from "streamdown";
 
@@ -241,6 +247,7 @@ export function ArtifactFileDetail({
             <ArtifactFilePreview
               content={displayContent}
               language={language ?? "text"}
+              threadId={threadId}
             />
           )}
         {isCodeFile && viewMode === "code" && (
@@ -264,9 +271,11 @@ export function ArtifactFileDetail({
 export function ArtifactFilePreview({
   content,
   language,
+  threadId,
 }: {
   content: string;
   language: string;
+  threadId: string;
 }) {
   if (language === "markdown") {
     return (
@@ -274,7 +283,12 @@ export function ArtifactFilePreview({
         <Streamdown
           className="size-full"
           {...streamdownPlugins}
-          components={{ a: ArtifactLink }}
+          components={{
+            a: ArtifactLink,
+            img: (props: ImgHTMLAttributes<HTMLImageElement>) => (
+              <ArtifactPreviewImage {...props} threadId={threadId} />
+            ),
+          }}
         >
           {content ?? ""}
         </Streamdown>
@@ -292,4 +306,36 @@ export function ArtifactFilePreview({
     );
   }
   return null;
+}
+
+function ArtifactPreviewImage({
+  src,
+  alt,
+  threadId,
+  ...props
+}: ImgHTMLAttributes<HTMLImageElement> & {
+  threadId: string;
+}) {
+  if (!src) return null;
+
+  const url =
+    typeof src === "string" && src.startsWith("/mnt/")
+      ? urlOfArtifact({ filepath: src, threadId })
+      : src;
+
+  return (
+    <a
+      className="inline-block max-w-full align-top"
+      href={typeof url === "string" ? url : undefined}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <img
+        {...props}
+        alt={alt}
+        className={cn("max-w-full overflow-hidden rounded-lg", props.className)}
+        src={url}
+      />
+    </a>
+  );
 }
