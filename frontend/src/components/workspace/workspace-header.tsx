@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquarePlus } from "lucide-react";
+import { LogInIcon, MessageSquarePlus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,6 +11,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { signInWithFeishu } from "@/core/auth/feishu";
 import { useI18n } from "@/core/i18n/hooks";
 import { env } from "@/env";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,14 @@ export function WorkspaceHeader({ className }: { className?: string }) {
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
+        {env.NEXT_PUBLIC_FEISHU_LOGIN_ENABLED === "true" && (
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={() => signInWithFeishu()}>
+              <LogInIcon size={16} />
+              <span>Sign in with Feishu</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )}
       </SidebarMenu>
     </>
   );
